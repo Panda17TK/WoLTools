@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wol-relay</title>
+<style>
+  :root { --bg:#0f1115; --fg:#e6e6e6; --wake:#2e7d32; --stop:#b23b3b; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center;
+         background:var(--bg); color:var(--fg); font:16px system-ui,sans-serif; }
+  .card { display:grid; gap:16px; padding:32px; }
+  button { font-size:18px; padding:16px 24px; border:0; border-radius:10px;
+           color:#fff; cursor:pointer; }
+  .wake { background:var(--wake); }
+  .stop { background:var(--stop); }
+  #msg { min-height:1.4em; text-align:center; opacity:.85; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <button class="wake" onclick="call('/wake')">Wake</button>
+    <button class="stop" onclick="confirmShutdown()">Shutdown</button>
+    <div id="msg"></div>
+  </div>
+<script>
+async function call(path) {
+  const msg = document.getElementById('msg');
+  msg.textContent = '送信中…';
+  try {
+    const r = await fetch(path, { method: 'POST' });
+    msg.textContent = (r.ok ? '✓ ' : '✗ ') + (await r.text());
+  } catch (e) { msg.textContent = '✗ ' + e; }
+}
+function confirmShutdown() {
+  if (confirm('対象PCを安全にシャットダウンします。よろしいですか？')) call('/shutdown');
+}
+</script>
+</body>
+</html>
