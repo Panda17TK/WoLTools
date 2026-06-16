@@ -1,0 +1,16 @@
+[Unit]
+Description=wol-relay (Wake/Shutdown over Tailscale)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/wol-relay/wol-relay.env
+ExecStart=/usr/local/bin/wol-relay
+Restart=on-failure
+RestartSec=3
+User=wolrelay
+AmbientCapabilities=CAP_NET_BROADCAST CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target
